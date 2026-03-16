@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoverCraft AI - Settings</title>
+  <link rel="stylesheet" href="options.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">✦</span>
+      <h1>CoverCraft<span class="ai-badge">AI</span></h1>
+    </div>
+
+    <nav class="nav-menu">
+      <button class="nav-item active" data-tab="resume">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Your Resume
+      </button>
+      <button class="nav-item" data-tab="apikeys">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        API Keys
+      </button>
+    </nav>
+  </div>
+
+  <main class="content">
+    <!-- Tab: Resume -->
+    <div id="tab-resume" class="tab-pane active">
+      <div class="page-header">
+        <div>
+          <h2>Your Resume</h2>
+          <p class="subtitle">This information will be used by the AI to align your experience with job descriptions.</p>
+        </div>
+        <button id="saveResumeBtn" class="btn btn-primary">Save Resume</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="resName">Full Name</label>
+          <input type="text" id="resName" placeholder="e.g. Aditya Paikrao">
+        </div>
+        <div class="form-group">
+          <label for="resEmail">Email Address</label>
+          <input type="email" id="resEmail" placeholder="e.g. aditya@example.com">
+        </div>
+        <div class="form-group">
+          <label for="resPhone">Phone Number</label>
+          <input type="text" id="resPhone" placeholder="e.g. (716)-555-0100">
+        </div>
+      </div>
+
+      <div class="form-group mt-20">
+        <label for="resSkills">Key Skills</label>
+        <textarea id="resSkills" rows="3" placeholder="List your key skills (Python, System Design, Generative AI, React, etc.)"></textarea>
+      </div>
+
+      <div class="form-group mt-20">
+        <label for="resExperience">Work Experience</label>
+        <textarea id="resExperience" rows="8" placeholder="Paste your work experience here. Focus on achievements, metrics, and technologies used."></textarea>
+      </div>
+
+      <div class="form-group mt-20">
+        <label for="resEducation">Education</label>
+        <textarea id="resEducation" rows="3" placeholder="e.g. Master's in Computer Science, University at Buffalo (GPA: 4.0/4.0)"></textarea>
+      </div>
+
+      <div class="form-group mt-20">
+        <label for="resProjects">Key Projects (Optional)</label>
+        <textarea id="resProjects" rows="4" placeholder="Briefly describe 1-2 key projects relevant to the roles you apply for."></textarea>
+      </div>
+    </div>
+
+    <!-- Tab: API Keys -->
+    <div id="tab-apikeys" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2>API Configuration</h2>
+          <p class="subtitle">Configure the AI models that power your cover letter generation. Keys are stored locally.</p>
+        </div>
+        <button id="saveKeysBtn" class="btn btn-primary">Save Settings</button>
+      </div>
+
+      <div class="api-configs">
+        <!-- Claude -->
+        <div class="api-card">
+          <div class="api-card-header">
+            <h3>Claude (Anthropic)</h3>
+            <span class="badge badge-recommended">Recommended</span>
+          </div>
+          <p class="api-desc">Best formatting and nuance. Includes Sonnet 3.5 and Haiku.</p>
+          <div class="form-group">
+            <label>API Key</label>
+            <div class="input-with-icon">
+              <input type="password" id="key-claude" placeholder="sk-ant-...">
+              <button class="toggle-visibility" tabindex="-1">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- OpenAI -->
+        <div class="api-card">
+          <div class="api-card-header">
+            <h3>OpenAI</h3>
+          </div>
+          <p class="api-desc">Includes GPT-4o and GPT-4o Mini.</p>
+          <div class="form-group">
+            <label>API Key</label>
+            <div class="input-with-icon">
+              <input type="password" id="key-openai" placeholder="sk-...">
+              <button class="toggle-visibility" tabindex="-1">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gemini -->
+        <div class="api-card">
+          <div class="api-card-header">
+            <h3>Gemini (Google)</h3>
+          </div>
+          <p class="api-desc">Includes Gemini 2.0 Flash and 1.5 Pro.</p>
+          <div class="form-group">
+            <label>API Key</label>
+            <div class="input-with-icon">
+              <input type="password" id="key-gemini" placeholder="AIzaSy...">
+              <button class="toggle-visibility" tabindex="-1">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>
