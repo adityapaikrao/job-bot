@@ -218,8 +218,10 @@ async function handleDownload() {
 
   if (!resumeData) return;
 
+  const editedText = document.getElementById('outputPreview').value;
+
   try {
-    const filename = generatePDF(resumeData, currentLetterData);
+    const filename = generatePDF(resumeData, currentLetterData, editedText);
     showToast(`Downloaded: ${filename}`, 'success');
   } catch (err) {
     showToast('PDF error: ' + err.message, 'error');
