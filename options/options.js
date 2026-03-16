@@ -95,7 +95,7 @@ async function loadData() {
   }
 
   const savedProvider = stored.aiSettings?.provider;
-  const fallbackProvider = AI_PROVIDERS[savedProvider] ? savedProvider : 'claude';
+  const fallbackProvider = AI_PROVIDERS[savedProvider] ? savedProvider : 'gemini';
   const savedModel = stored.aiSettings?.model;
   document.getElementById('providerSelect').value = fallbackProvider;
   updateModelOptions(fallbackProvider, savedModel);
