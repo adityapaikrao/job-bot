@@ -364,12 +364,21 @@ body {
   border-radius: var(--radius-sm);
   padding: 14px;
   font-size: 12px;
+  font-family: inherit;
   line-height: 1.6;
   color: var(--text-primary);
   max-height: 300px;
+  min-height: 180px;
+  width: 100%;
   overflow-y: auto;
   white-space: pre-wrap;
-  word-wrap: break-word;
+  resize: vertical;
+}
+
+.output-preview:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px var(--accent-glow);
 }
 
 .output-preview::-webkit-scrollbar {

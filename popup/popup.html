@@ -54,27 +54,6 @@
       </div>
     </div>
 
-    <!-- AI Settings -->
-    <div class="section">
-      <div class="section-header">
-        <h2>AI Configuration</h2>
-      </div>
-      <div class="config-row">
-        <div class="config-field">
-          <label>Provider</label>
-          <select id="providerSelect">
-            <option value="claude">Claude (Anthropic)</option>
-            <option value="openai">OpenAI</option>
-            <option value="gemini">Gemini (Google)</option>
-          </select>
-        </div>
-        <div class="config-field">
-          <label>Model</label>
-          <select id="modelSelect"></select>
-        </div>
-      </div>
-    </div>
-
     <!-- Generate Section -->
     <div class="section">
       <button id="generateBtn" class="btn btn-primary btn-full" disabled>
@@ -104,7 +83,7 @@
           </button>
         </div>
       </div>
-      <div id="outputPreview" class="output-preview"></div>
+      <textarea id="outputPreview" class="output-preview" rows="14" aria-label="Editable generated cover letter"></textarea>
     </div>
 
     <!-- Toast -->
@@ -112,6 +91,7 @@
   </div>
 
   <script src="../lib/jspdf.umd.min.js"></script>
+  <script src="../lib/sanitizer.js"></script>
   <script src="../lib/aiProvider.js"></script>
   <script src="../lib/promptBuilder.js"></script>
   <script src="../lib/pdfGenerator.js"></script>

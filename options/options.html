@@ -48,7 +48,7 @@
         </div>
         <div class="form-group">
           <label for="resPhone">Phone Number</label>
-          <input type="text" id="resPhone" placeholder="e.g. (716)-555-0100">
+          <input type="text" id="resPhone" placeholder="e.g. (716)-617-0908">
         </div>
       </div>
 
@@ -58,8 +58,12 @@
       </div>
 
       <div class="form-group mt-20">
-        <label for="resExperience">Work Experience</label>
-        <textarea id="resExperience" rows="8" placeholder="Paste your work experience here. Focus on achievements, metrics, and technologies used."></textarea>
+        <div class="section-header">
+          <label>Work Experience</label>
+          <button type="button" id="addExperienceBtn" class="btn btn-secondary btn-sm">+ Add Experience</button>
+        </div>
+        <p class="field-hint">Add each role as a separate entry.</p>
+        <div id="experienceContainer" class="dynamic-list"></div>
       </div>
 
       <div class="form-group mt-20">
@@ -68,8 +72,12 @@
       </div>
 
       <div class="form-group mt-20">
-        <label for="resProjects">Key Projects (Optional)</label>
-        <textarea id="resProjects" rows="4" placeholder="Briefly describe 1-2 key projects relevant to the roles you apply for."></textarea>
+        <div class="section-header">
+          <label>Key Projects (Optional)</label>
+          <button type="button" id="addProjectBtn" class="btn btn-secondary btn-sm">+ Add Project</button>
+        </div>
+        <p class="field-hint">Add as many projects as you want to highlight.</p>
+        <div id="projectsContainer" class="dynamic-list"></div>
       </div>
     </div>
 
@@ -78,9 +86,26 @@
       <div class="page-header">
         <div>
           <h2>API Configuration</h2>
-          <p class="subtitle">Configure the AI models that power your cover letter generation. Keys are stored locally.</p>
+          <p class="subtitle">Configure a default model once, then just generate from the popup. Keys are stored locally.</p>
         </div>
         <button id="saveKeysBtn" class="btn btn-primary">Save Settings</button>
+      </div>
+
+      <div class="api-card">
+        <div class="api-card-header">
+          <h3>Default Generation Model</h3>
+        </div>
+        <p class="api-desc">This provider and model will be used every time from the popup.</p>
+        <div class="provider-model-grid">
+          <div class="form-group">
+            <label for="providerSelect">Provider</label>
+            <select id="providerSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="modelSelect">Model</label>
+            <select id="modelSelect"></select>
+          </div>
+        </div>
       </div>
 
       <div class="api-configs">
@@ -142,6 +167,8 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden"></div>
 
+  <script src="../lib/sanitizer.js"></script>
+  <script src="../lib/aiProvider.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

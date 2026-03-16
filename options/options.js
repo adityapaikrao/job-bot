@@ -2,6 +2,23 @@
 
 document.addEventListener('DOMContentLoaded', init);
 
+const DYNAMIC_FIELDS = {
+  experience: {
+    containerId: 'experienceContainer',
+    addButtonId: 'addExperienceBtn',
+    placeholder: 'Describe one role. Include impact, metrics, and technologies used.',
+    rows: 6,
+    ariaLabel: 'Work experience entry'
+  },
+  projects: {
+    containerId: 'projectsContainer',
+    addButtonId: 'addProjectBtn',
+    placeholder: 'Describe one project and why it is relevant.',
+    rows: 4,
+    ariaLabel: 'Project entry'
+  }
+};
+
 async function init() {
   // Navigation
   document.querySelectorAll('.nav-item').forEach(btn => {
@@ -25,8 +42,19 @@ async function init() {
     });
   });
 
+  setupProviderSelector();
+  document.getElementById('providerSelect').addEventListener('change', handleProviderChange);
+
   // Load Data
   await loadData();
+
+  // Dynamic field add buttons
+  Object.keys(DYNAMIC_FIELDS).forEach((fieldKey) => {
+    const { addButtonId } = DYNAMIC_FIELDS[fieldKey];
+    document.getElementById(addButtonId).addEventListener('click', () => {
+      appendDynamicEntry(fieldKey, '');
+    });
+  });
 
   // Save Buttons
   document.getElementById('saveResumeBtn').addEventListener('click', saveResume);
@@ -46,18 +74,18 @@ function switchTab(tabId) {
 }
 
 async function loadData() {
-  const stored = await chrome.storage.local.get(['resumeData', 'apiKeys']);
+  const stored = await chrome.storage.local.get(['resumeData', 'apiKeys', 'aiSettings']);
+  const resumeData = stored.resumeData || {};
 
   // Load Resume
-  if (stored.resumeData) {
-    document.getElementById('resName').value = stored.resumeData.name || '';
-    document.getElementById('resEmail').value = stored.resumeData.email || '';
-    document.getElementById('resPhone').value = stored.resumeData.phone || '';
-    document.getElementById('resSkills').value = stored.resumeData.skills || '';
-    document.getElementById('resExperience').value = stored.resumeData.experience || '';
-    document.getElementById('resEducation').value = stored.resumeData.education || '';
-    document.getElementById('resProjects').value = stored.resumeData.projects || '';
-  }
+  document.getElementById('resName').value = resumeData.name || '';
+  document.getElementById('resEmail').value = resumeData.email || '';
+  document.getElementById('resPhone').value = resumeData.phone || '';
+  document.getElementById('resSkills').value = resumeData.skills || '';
+  document.getElementById('resEducation').value = resumeData.education || '';
+
+  renderDynamicEntries('experience', normalizeEntries(resumeData.experience));
+  renderDynamicEntries('projects', normalizeEntries(resumeData.projects));
 
   // Load API Keys
   if (stored.apiKeys) {
@@ -65,6 +93,12 @@ async function loadData() {
     document.getElementById('key-openai').value = stored.apiKeys.openai || '';
     document.getElementById('key-gemini').value = stored.apiKeys.gemini || '';
   }
+
+  const savedProvider = stored.aiSettings?.provider;
+  const fallbackProvider = AI_PROVIDERS[savedProvider] ? savedProvider : 'claude';
+  const savedModel = stored.aiSettings?.model;
+  document.getElementById('providerSelect').value = fallbackProvider;
+  updateModelOptions(fallbackProvider, savedModel);
 }
 
 async function saveResume() {
@@ -78,9 +112,9 @@ async function saveResume() {
     email: document.getElementById('resEmail').value.trim(),
     phone: document.getElementById('resPhone').value.trim(),
     skills: document.getElementById('resSkills').value.trim(),
-    experience: document.getElementById('resExperience').value.trim(),
+    experience: collectDynamicEntries('experience'),
     education: document.getElementById('resEducation').value.trim(),
-    projects: document.getElementById('resProjects').value.trim()
+    projects: collectDynamicEntries('projects')
   };
 
   try {
@@ -108,16 +142,64 @@ async function saveAPIKeys() {
     gemini: document.getElementById('key-gemini').value.trim()
   };
 
+  const aiSettings = {
+    provider: document.getElementById('providerSelect').value,
+    model: document.getElementById('modelSelect').value
+  };
+
+  if (!aiSettings.provider || !aiSettings.model) {
+    showToast('Choose a default provider and model', 'error');
+    btn.textContent = originalText;
+    btn.disabled = false;
+    return;
+  }
+
   try {
-    await chrome.storage.local.set({ apiKeys });
-    showToast('API Keys saved successfully', 'success');
+    await chrome.storage.local.set({ apiKeys, aiSettings });
+    showToast('Settings saved successfully', 'success');
   } catch (err) {
-    showToast('Failed to save API keys', 'error');
+    showToast('Failed to save settings', 'error');
   } finally {
     setTimeout(() => {
       btn.textContent = originalText;
       btn.disabled = false;
     }, 500);
+  }
+}
+
+function setupProviderSelector() {
+  const providerSelect = document.getElementById('providerSelect');
+
+  providerSelect.innerHTML = '';
+  Object.entries(AI_PROVIDERS).forEach(([id, provider]) => {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = provider.name;
+    providerSelect.appendChild(option);
+  });
+}
+
+function handleProviderChange() {
+  const providerId = document.getElementById('providerSelect').value;
+  updateModelOptions(providerId);
+}
+
+function updateModelOptions(providerId, savedModel) {
+  const modelSelect = document.getElementById('modelSelect');
+  const provider = AI_PROVIDERS[providerId];
+
+  modelSelect.innerHTML = '';
+  if (!provider) return;
+
+  provider.models.forEach((model) => {
+    const option = document.createElement('option');
+    option.value = model.id;
+    option.textContent = model.label;
+    modelSelect.appendChild(option);
+  });
+
+  if (savedModel && provider.models.some(m => m.id === savedModel)) {
+    modelSelect.value = savedModel;
   }
 }
 
@@ -130,4 +212,84 @@ function showToast(message, type = '') {
   setTimeout(() => {
     toast.className = 'toast hidden';
   }, 3000);
+}
+
+function normalizeEntries(value) {
+  if (Array.isArray(value)) {
+    return value.map(v => (v || '').trim()).filter(Boolean);
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed ? [trimmed] : [];
+  }
+
+  return [];
+}
+
+function createDynamicEntryElement(fieldKey, value = '') {
+  const config = DYNAMIC_FIELDS[fieldKey];
+  const item = document.createElement('div');
+  item.className = 'dynamic-item';
+
+  const textarea = document.createElement('textarea');
+  textarea.rows = config.rows;
+  textarea.placeholder = config.placeholder;
+  textarea.value = value;
+  textarea.setAttribute('aria-label', config.ariaLabel);
+
+  const actions = document.createElement('div');
+  actions.className = 'dynamic-item-actions';
+
+  const removeBtn = document.createElement('button');
+  removeBtn.type = 'button';
+  removeBtn.className = 'btn btn-secondary btn-sm';
+  removeBtn.textContent = 'Remove';
+  removeBtn.addEventListener('click', () => {
+    const container = document.getElementById(config.containerId);
+    const items = container.querySelectorAll('.dynamic-item');
+
+    if (items.length <= 1) {
+      textarea.value = '';
+      return;
+    }
+
+    item.remove();
+  });
+
+  actions.appendChild(removeBtn);
+  item.appendChild(textarea);
+  item.appendChild(actions);
+
+  return item;
+}
+
+function renderDynamicEntries(fieldKey, entries) {
+  const { containerId } = DYNAMIC_FIELDS[fieldKey];
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+
+  const values = entries.length ? entries : [''];
+  values.forEach(value => {
+    container.appendChild(createDynamicEntryElement(fieldKey, value));
+  });
+}
+
+function appendDynamicEntry(fieldKey, value) {
+  const { containerId } = DYNAMIC_FIELDS[fieldKey];
+  const container = document.getElementById(containerId);
+  const entry = createDynamicEntryElement(fieldKey, value);
+  container.appendChild(entry);
+
+  const textarea = entry.querySelector('textarea');
+  textarea.focus();
+}
+
+function collectDynamicEntries(fieldKey) {
+  const { containerId } = DYNAMIC_FIELDS[fieldKey];
+  const container = document.getElementById(containerId);
+
+  return Array.from(container.querySelectorAll('textarea'))
+    .map(textarea => textarea.value.trim())
+    .filter(Boolean);
 }

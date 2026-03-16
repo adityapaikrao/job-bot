@@ -11,9 +11,6 @@ async function init() {
   // Load saved settings
   const stored = await chrome.storage.local.get(['extractedJD', 'aiSettings', 'resumeData']);
 
-  // Populate provider/model selectors
-  setupProviderSelector(stored.aiSettings);
-
   // Check for previously extracted JD
   if (stored.extractedJD) {
     currentJD = stored.extractedJD;
@@ -30,8 +27,6 @@ async function init() {
   document.getElementById('settingsBtn').addEventListener('click', () => {
     chrome.runtime.openOptionsPage();
   });
-  document.getElementById('providerSelect').addEventListener('change', handleProviderChange);
-  document.getElementById('modelSelect').addEventListener('change', saveAISettings);
 
   // Enable generate if resume is set
   updateGenerateButton();
@@ -48,49 +43,6 @@ async function init() {
       }
     });
   });
-}
-
-// ── Provider/Model Setup ──────────────────────────────
-function setupProviderSelector(savedSettings) {
-  const providerSelect = document.getElementById('providerSelect');
-  const modelSelect = document.getElementById('modelSelect');
-
-  if (savedSettings?.provider) {
-    providerSelect.value = savedSettings.provider;
-  }
-
-  updateModelOptions(providerSelect.value, savedSettings?.model);
-}
-
-function handleProviderChange() {
-  const provider = document.getElementById('providerSelect').value;
-  updateModelOptions(provider);
-  saveAISettings();
-}
-
-function updateModelOptions(providerId, savedModel) {
-  const modelSelect = document.getElementById('modelSelect');
-  const provider = AI_PROVIDERS[providerId];
-
-  modelSelect.innerHTML = '';
-  provider.models.forEach(m => {
-    const opt = document.createElement('option');
-    opt.value = m.id;
-    opt.textContent = m.label;
-    modelSelect.appendChild(opt);
-  });
-
-  if (savedModel && provider.models.some(m => m.id === savedModel)) {
-    modelSelect.value = savedModel;
-  }
-}
-
-function saveAISettings() {
-  const settings = {
-    provider: document.getElementById('providerSelect').value,
-    model: document.getElementById('modelSelect').value
-  };
-  chrome.storage.local.set({ aiSettings: settings });
 }
 
 // ── Extract JD ────────────────────────────────────────
@@ -143,8 +95,14 @@ async function handleGenerate() {
   const aiSettings = stored.aiSettings || {};
   const apiKeys = stored.apiKeys || {};
 
-  const providerId = aiSettings.provider || document.getElementById('providerSelect').value;
-  const modelId = aiSettings.model || document.getElementById('modelSelect').value;
+  const providerId = aiSettings.provider;
+  const modelId = aiSettings.model;
+
+  if (!providerId || !modelId || !AI_PROVIDERS[providerId]) {
+    showToast('Select your default provider and model in Settings first', 'error');
+    return;
+  }
+
   const apiKey = apiKeys[providerId];
 
   // Validations
@@ -174,7 +132,10 @@ async function handleGenerate() {
     const { systemPrompt, userPrompt } = buildPrompt(resumeData, currentJD);
 
     // Call AI
-    currentLetterData = await generateCoverLetter(providerId, apiKey, modelId, systemPrompt, userPrompt);
+    const rawLetterData = await generateCoverLetter(providerId, apiKey, modelId, systemPrompt, userPrompt);
+    
+    // Sanitize and normalize the data
+    currentLetterData = sanitizeLetterData(rawLetterData);
 
     // Show preview
     showLetterPreview(resumeData, currentLetterData);
@@ -193,28 +154,46 @@ async function handleGenerate() {
 
 function showLetterPreview(resumeData, letter) {
   const preview = document.getElementById('outputPreview');
+  const closingDomains = formatClosingDomains(letter.broadDomain1, letter.broadDomain2);
 
-  let html = `<strong>${resumeData.name}</strong>\n`;
-  html += `${resumeData.phone}\n`;
-  html += `${resumeData.email}\n\n`;
-  html += `Dear ${letter.company} Hiring Team,\n\n`;
-  html += `I am ${resumeData.name}, a current Master's student in Computer Science and Engineering at the University at Buffalo (GPA: 4.0/4.0), with experience across ${letter.domain1}, ${letter.domain2}, ${letter.domain3} and ${letter.domain4}. I am writing to apply for the ${letter.role} at ${letter.company}. Here's a brief overview of my experience that has strong alignment with the requirements of this role:\n\n`;
+  let text = `${resumeData.name}\n`;
+  text += `${resumeData.phone}\n`;
+  text += `${resumeData.email}\n\n`;
+  text += `Dear ${letter.company} Hiring Team,\n\n`;
+  text += `I am ${resumeData.name}, a current Master's student in Computer Science and Engineering at the University at Buffalo (GPA: 4.0/4.0), with experience across ${letter.domain1}, ${letter.domain2}, ${letter.domain3} and ${letter.domain4}. I am writing to apply for the ${letter.role} role at ${letter.company}. Here's a brief overview of my experience that has strong alignment with the requirements of this role:\n\n`;
 
   for (const bullet of letter.bullets) {
-    const desc = bullet.desc.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    html += `  • <strong><u>${bullet.header}</u></strong>: ${desc}\n\n`;
+    const header = stripMarkdownBoldMarkers(bullet.header || '');
+    const desc = stripMarkdownBoldMarkers(bullet.desc || '');
+    text += `• ${header}: ${desc}\n\n`;
   }
 
-  html += `Thank you for your time and consideration. I am eager to bring the breadth of my experience in ${letter.broadDomain1} and ${letter.broadDomain2} to your team at ${letter.company} and look forward to hearing from you!\n\n`;
-  html += `Best regards,\n${resumeData.name}`;
+  text += `Thank you for your time and consideration. I am eager to bring the breadth of my experience in ${closingDomains} to your team at ${letter.company} and look forward to hearing from you!\n\n`;
+  text += `Best regards,\n${resumeData.name}`;
 
-  preview.innerHTML = html;
+  preview.value = text;
+}
+
+function stripMarkdownBoldMarkers(text) {
+  return String(text).replace(/\*\*(.*?)\*\*/g, '$1');
+}
+
+function formatClosingDomains(domain1, domain2) {
+  const first = String(domain1 || '').trim();
+  const second = String(domain2 || '').trim();
+
+  if (!first && !second) return 'key technical areas';
+  if (!first) return second;
+  if (!second) return first;
+
+  const hasInternalAnd = /\band\b/i.test(first) || /\band\b/i.test(second);
+  return hasInternalAnd ? `${first}, plus ${second}` : `${first} and ${second}`;
 }
 
 // ── Copy & Download ───────────────────────────────────
 async function handleCopy() {
   const preview = document.getElementById('outputPreview');
-  const text = preview.innerText;
+  const text = preview.value;
 
   try {
     await navigator.clipboard.writeText(text);
@@ -259,16 +238,19 @@ async function updateGenerateButton() {
   const btn = document.getElementById('generateBtn');
   const stored = await chrome.storage.local.get(['resumeData', 'apiKeys', 'aiSettings']);
   const hasResume = stored.resumeData && stored.resumeData.name;
-  const providerId = stored.aiSettings?.provider || 'claude';
-  const hasKey = stored.apiKeys && stored.apiKeys[providerId];
+  const providerId = stored.aiSettings?.provider;
+  const hasModel = Boolean(stored.aiSettings?.model);
+  const hasKey = providerId && stored.apiKeys && stored.apiKeys[providerId];
   const hasJD = currentJD && currentJD.description;
 
-  btn.disabled = !(hasResume && hasKey && hasJD);
+  btn.disabled = !(hasResume && hasModel && hasKey && hasJD);
 
   if (!hasResume) {
     btn.title = 'Set up your resume in Settings first';
+  } else if (!providerId || !hasModel) {
+    btn.title = 'Choose your default AI provider and model in Settings';
   } else if (!hasKey) {
-    btn.title = 'Add your API key in Settings';
+    btn.title = `Add your ${AI_PROVIDERS[providerId].name} API key in Settings`;
   } else if (!hasJD) {
     btn.title = 'Extract a job description first';
   } else {
