@@ -67,6 +67,28 @@
       </div>
 
       <div class="form-group mt-20">
+        <div class="section-header">
+          <label for="resUniversity">University Name</label>
+          <label class="inline-check" for="resAttendingUniversity">
+            <input type="checkbox" id="resAttendingUniversity" checked>
+            Attending
+          </label>
+        </div>
+        <input type="text" id="resUniversity" placeholder="e.g. University at Buffalo">
+      </div>
+
+      <div class="form-group mt-20">
+        <label for="resGpa">GPA</label>
+        <input type="text" id="resGpa" placeholder="e.g. 4.0/4.0">
+      </div>
+
+      <div class="form-group mt-20 hidden" id="resJobTitleGroup">
+        <label for="resJobTitle">Professional Job Title</label>
+        <input type="text" id="resJobTitle" placeholder="e.g. Software Engineer">
+        <p class="field-hint">Used in the intro line when you are not currently attending university.</p>
+      </div>
+
+      <div class="form-group mt-20">
         <label for="resEducation">Education</label>
         <textarea id="resEducation" rows="3" placeholder="e.g. Master's in Computer Science, University at Buffalo (GPA: 4.0/4.0)"></textarea>
       </div>

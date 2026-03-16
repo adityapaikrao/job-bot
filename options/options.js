@@ -48,6 +48,8 @@ async function init() {
   // Load Data
   await loadData();
 
+  document.getElementById('resAttendingUniversity').addEventListener('change', handleAttendingToggle);
+
   // Dynamic field add buttons
   Object.keys(DYNAMIC_FIELDS).forEach((fieldKey) => {
     const { addButtonId } = DYNAMIC_FIELDS[fieldKey];
@@ -82,7 +84,13 @@ async function loadData() {
   document.getElementById('resEmail').value = resumeData.email || '';
   document.getElementById('resPhone').value = resumeData.phone || '';
   document.getElementById('resSkills').value = resumeData.skills || '';
+  document.getElementById('resUniversity').value = resumeData.universityName || '';
+  document.getElementById('resGpa').value = resumeData.gpa || '';
+  document.getElementById('resAttendingUniversity').checked = resumeData.isAttendingUniversity !== false;
+  document.getElementById('resJobTitle').value = resumeData.jobTitle || '';
   document.getElementById('resEducation').value = resumeData.education || '';
+
+  handleAttendingToggle();
 
   renderDynamicEntries('experience', normalizeEntries(resumeData.experience));
   renderDynamicEntries('projects', normalizeEntries(resumeData.projects));
@@ -112,6 +120,10 @@ async function saveResume() {
     email: document.getElementById('resEmail').value.trim(),
     phone: document.getElementById('resPhone').value.trim(),
     skills: document.getElementById('resSkills').value.trim(),
+    universityName: document.getElementById('resUniversity').value.trim(),
+    gpa: document.getElementById('resGpa').value.trim(),
+    isAttendingUniversity: document.getElementById('resAttendingUniversity').checked,
+    jobTitle: document.getElementById('resJobTitle').value.trim(),
     experience: collectDynamicEntries('experience'),
     education: document.getElementById('resEducation').value.trim(),
     projects: collectDynamicEntries('projects')
@@ -225,6 +237,12 @@ function normalizeEntries(value) {
   }
 
   return [];
+}
+
+function handleAttendingToggle() {
+  const isAttending = document.getElementById('resAttendingUniversity').checked;
+  const jobTitleGroup = document.getElementById('resJobTitleGroup');
+  jobTitleGroup.classList.toggle('hidden', isAttending);
 }
 
 function createDynamicEntryElement(fieldKey, value = '') {

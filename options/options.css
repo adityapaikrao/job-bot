@@ -193,6 +193,28 @@ body {
   margin-bottom: 12px;
 }
 
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  margin-bottom: 0;
+}
+
+.inline-check input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}
+
 .dynamic-list {
   display: flex;
   flex-direction: column;
