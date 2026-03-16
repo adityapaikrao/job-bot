@@ -178,18 +178,6 @@ function stripMarkdownBoldMarkers(text) {
   return String(text).replace(/\*\*(.*?)\*\*/g, '$1');
 }
 
-function formatClosingDomains(domain1, domain2) {
-  const first = String(domain1 || '').trim();
-  const second = String(domain2 || '').trim();
-
-  if (!first && !second) return 'key technical areas';
-  if (!first) return second;
-  if (!second) return first;
-
-  const hasInternalAnd = /\band\b/i.test(first) || /\band\b/i.test(second);
-  return hasInternalAnd ? `${first}, plus ${second}` : `${first} and ${second}`;
-}
-
 // ── Copy & Download ───────────────────────────────────
 async function handleCopy() {
   const preview = document.getElementById('outputPreview');
