@@ -9,7 +9,7 @@ A Chrome extension that extracts job descriptions from the current page, combine
 | **JD Extraction** | Content script parses the visible page text and extracts the job title, company, and full description |
 | **Resume Storage** | Options page lets users save their resume details (name, skills, experience summaries) in `chrome.storage.local` |
 | **Template System** | Single fixed cover letter template matching user's exact format (see spec below). AI fills in `{placeholder}` fields. |
-| **AI Generation** | Multi-provider support — Claude (Sonnet 3.5, Haiku 3.5), OpenAI (GPT-4o, GPT-4o-mini), Gemini (2.0 Flash, 1.5 Pro). User provides their own API key. |
+| **AI Generation** | Multi-provider support — Claude (Sonnet 3.5, Haiku 3.5), OpenAI (GPT-4o, GPT-4o-mini), Gemini (2.5 Flash, 2.5 Pro). User provides their own API key. |
 | **One-click Generation** | Popup shows extracted JD info and generates a cover letter with a single click |
 | **Copy & Download PDF** | Copy to clipboard or download as `FirstName_LastName_Company-Title.pdf` |
 
@@ -157,7 +157,7 @@ All files live in `/Users/adityapaikrao/projects/job-bot/`.
 - Unified interface for calling Claude, OpenAI, and Gemini APIs
 - Each provider class: `ClaudeProvider`, `OpenAIProvider`, `GeminiProvider`
 - Handles API key validation, request formatting, error handling
-- Models per provider: Claude (Sonnet 3.5, Haiku 3.5), OpenAI (GPT-4o, GPT-4o-mini), Gemini (2.0 Flash, 1.5 Pro)
+- Models per provider: Claude (Sonnet 3.5, Haiku 3.5), OpenAI (GPT-4o, GPT-4o-mini), Gemini (2.5 Flash, 2.5 Pro)
 
 #### [NEW] [lib/promptBuilder.js](file:///Users/adityapaikrao/projects/job-bot/lib/promptBuilder.js)
 - Builds the system + user prompt sent to the AI
