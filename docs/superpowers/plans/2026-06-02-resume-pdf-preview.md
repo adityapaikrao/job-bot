@@ -26,16 +26,16 @@
 - Modify: `popup/popup.css`
 - Modify: `popup/popup.js`
 
-- [ ] Add static popup tests asserting:
+- [x] Add static popup tests asserting:
   - the resume panel contains `previewResumeBtn`, followed by `resumeDraftForm`, followed by `resumePreviewSection`;
   - the preview section contains `downloadResumeBtn` and `resumePdfPreview`;
   - `createResumeGroup()` creates a `<details>` element with a `<summary>` and does not set `open`;
   - the popup styles define a fixed-height `.resume-pdf-preview`.
-- [ ] Run `node --test test/popup-tailored-resume.test.js` and confirm failure because the preview markup and accordion rendering do not exist.
-- [ ] Replace the current compile button with **Preview Resume PDF** above `resumeDraftForm`. Add a hidden preview section below the form with a **Download PDF** button and PDF iframe.
-- [ ] Change `createResumeGroup()` to render native default-collapsed `<details>` accordions with `<summary>` headings.
-- [ ] Add compact accordion and fixed-height PDF viewer styles.
-- [ ] Run `node --test test/popup-tailored-resume.test.js` and confirm the structure tests pass.
+- [x] Run `node --test test/popup-tailored-resume.test.js` and confirm failure because the preview markup and accordion rendering do not exist.
+- [x] Replace the current compile button with **Preview Resume PDF** above `resumeDraftForm`. Add a hidden preview section below the form with a **Download PDF** button and PDF iframe.
+- [x] Change `createResumeGroup()` to render native default-collapsed `<details>` accordions with `<summary>` headings.
+- [x] Add compact accordion and fixed-height PDF viewer styles.
+- [x] Run `node --test test/popup-tailored-resume.test.js` and confirm the structure tests pass.
 
 ### Task 2: Preview Blob Lifecycle And Download
 
@@ -43,7 +43,7 @@
 - Modify: `test/popup-tailored-resume.test.js`
 - Modify: `popup/popup.js`
 
-- [ ] Add static popup tests asserting:
+- [x] Add static popup tests asserting:
   - the popup stores `currentResumePdfBlob` and `currentResumePdfUrl`;
   - preview compilation calls `compileLatexToPdf()`, stores the returned blob, creates an object URL, assigns it to `resumePdfPreview`, and reveals `resumePreviewSection`;
   - preview compilation does not call `downloadBlob()`;
@@ -51,40 +51,42 @@
   - resume field edits call `clearResumePreview()`;
   - `clearResumePreview()` revokes the prior URL and hides the preview;
   - popup unload calls `clearResumePreview()`.
-- [ ] Run `node --test test/popup-tailored-resume.test.js` and confirm failure because the blob lifecycle does not exist.
-- [ ] Add `currentResumePdfBlob`, `currentResumePdfUrl`, `showResumePreview()`, and `clearResumePreview()`.
-- [ ] Wire **Preview Resume PDF** to compile and render the current draft without downloading.
-- [ ] Wire **Download PDF** to download the current preview blob.
-- [ ] Clear the preview after any resume field edit and on popup unload.
-- [ ] Run `node --test test/popup-tailored-resume.test.js` and confirm the lifecycle tests pass.
+  - late compilation responses are ignored if the resume changes while compilation is pending.
+- [x] Run `node --test test/popup-tailored-resume.test.js` and confirm failure because the blob lifecycle does not exist.
+- [x] Add `currentResumePdfBlob`, `currentResumePdfUrl`, `showResumePreview()`, and `clearResumePreview()`.
+- [x] Wire **Preview Resume PDF** to compile and render the current draft without downloading.
+- [x] Wire **Download PDF** to download the current preview blob.
+- [x] Clear the preview after any resume field edit and on popup unload.
+- [x] Ignore late compilation responses after resume edits with one draft-version counter.
+- [x] Run `node --test test/popup-tailored-resume.test.js` and confirm the lifecycle tests pass.
 
 ### Task 3: Verification
 
 **Files:**
 - Modify only files required by concrete verification findings.
 
-- [ ] Run syntax checks:
+- [x] Run syntax checks:
 
 ```bash
 node --check popup/popup.js
 ```
 
-- [ ] Run the full test suite:
+- [x] Run the full test suite:
 
 ```bash
 node --test test/*.test.js
 ```
 
-- [ ] Run whitespace validation:
+- [x] Run whitespace validation:
 
 ```bash
 git diff --check
 ```
 
-- [ ] Open the popup through a local server in the in-app browser and verify:
+- [x] Open the popup through a local server in the in-app browser and verify:
   - the Tailor Resume tab shows the preview action above the editor;
   - the five resume sections are collapsed by default once a draft form is rendered;
   - the preview area is positioned below the accordion editor;
   - the PDF viewer has a fixed height and the download action is visually grouped with the preview.
-- [ ] Review the final diff against `docs/superpowers/specs/2026-06-02-resume-pdf-preview-design.md`.
-- [ ] Commit the implementation.
+- [x] Review the final diff against `docs/superpowers/specs/2026-06-02-resume-pdf-preview-design.md`.
+- [x] Commit the implementation.

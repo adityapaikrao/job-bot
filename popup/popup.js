@@ -6,6 +6,9 @@ let currentJD = null;
 let currentLetterData = null;
 let currentResumeDraft = null;
 let currentWorkflowDrafts = null;
+let currentResumePdfBlob = null;
+let currentResumePdfUrl = null;
+let currentResumeDraftVersion = 0;
 
 async function init() {
   const stored = await chrome.storage.local.get(['extractedJD', 'workflowDrafts']);
@@ -23,7 +26,8 @@ async function init() {
   document.getElementById('copyBtn').addEventListener('click', handleCopy);
   document.getElementById('downloadBtn').addEventListener('click', handleDownload);
   document.getElementById('tailorResumeBtn').addEventListener('click', handleTailorResume);
-  document.getElementById('compileResumeBtn').addEventListener('click', handleCompileResume);
+  document.getElementById('previewResumeBtn').addEventListener('click', handlePreviewResume);
+  document.getElementById('downloadResumeBtn').addEventListener('click', handleDownloadResume);
   document.getElementById('outputPreview').addEventListener('input', handleCoverLetterEdit);
   document.getElementById('settingsBtn').addEventListener('click', () => {
     chrome.runtime.openOptionsPage();
@@ -47,6 +51,8 @@ async function init() {
 
   updateActionButtons();
 }
+
+window.addEventListener('unload', clearResumePreview);
 
 // Job description extraction
 
@@ -137,6 +143,8 @@ function clearWorkflowViews() {
   document.getElementById('outputSection').classList.add('hidden');
   document.getElementById('resumeDraftForm').innerHTML = '';
   document.getElementById('resumeDraftSection').classList.add('hidden');
+  currentResumeDraftVersion += 1;
+  clearResumePreview();
   showResumeError('');
 }
 
@@ -289,6 +297,8 @@ async function handleTailorResume() {
 
     currentResumeDraft = mergeTailoredExperience(baseDraft, tailoredData);
     currentWorkflowDrafts.resume.draft = currentResumeDraft;
+    currentResumeDraftVersion += 1;
+    clearResumePreview();
     renderResumeDraftForm(currentResumeDraft);
     await persistWorkflowDrafts();
     updateStatus('ready', 'Resume tailored successfully!');
@@ -302,25 +312,58 @@ async function handleTailorResume() {
   }
 }
 
-async function handleCompileResume() {
+async function handlePreviewResume() {
   if (!currentResumeDraft) return;
 
-  const btn = document.getElementById('compileResumeBtn');
+  const btn = document.getElementById('previewResumeBtn');
+  const previewDraftVersion = currentResumeDraftVersion;
   btn.disabled = true;
-  btn.textContent = 'Compiling...';
+  btn.textContent = 'Compiling Preview...';
+  clearResumePreview();
   showResumeError('');
 
   try {
     const latexSource = resumeTemplateAdapter.renderLatex(currentResumeDraft);
     const pdfBlob = await compileLatexToPdf(latexSource);
-    downloadBlob(pdfBlob, buildResumeFilename());
-    showToast('Resume PDF downloaded!', 'success');
+    if (currentResumeDraftVersion !== previewDraftVersion) return;
+
+    showResumePreview(pdfBlob);
+    showToast('Resume preview ready!', 'success');
   } catch (err) {
     showResumeError(err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Compile Resume PDF';
+    btn.textContent = 'Preview Resume PDF';
   }
+}
+
+function handleDownloadResume() {
+  if (!currentResumePdfBlob) return;
+
+  downloadBlob(currentResumePdfBlob, buildResumeFilename());
+  showToast('Resume PDF downloaded!', 'success');
+}
+
+function showResumePreview(pdfBlob) {
+  clearResumePreview();
+  currentResumePdfBlob = pdfBlob;
+  currentResumePdfUrl = URL.createObjectURL(pdfBlob);
+  document.getElementById('resumePdfPreview').src = currentResumePdfUrl;
+  document.getElementById('resumePreviewSection').classList.remove('hidden');
+}
+
+function clearResumePreview() {
+  if (currentResumePdfUrl) {
+    URL.revokeObjectURL(currentResumePdfUrl);
+  }
+
+  currentResumePdfBlob = null;
+  currentResumePdfUrl = null;
+
+  const preview = document.getElementById('resumePdfPreview');
+  const section = document.getElementById('resumePreviewSection');
+  if (preview) preview.removeAttribute('src');
+  if (section) section.classList.add('hidden');
 }
 
 function renderResumeDraftForm(draft) {
@@ -390,10 +433,10 @@ function renderResumeDraftForm(draft) {
 }
 
 function createResumeGroup(title, children) {
-  const section = document.createElement('section');
+  const section = document.createElement('details');
   section.className = 'section resume-group';
 
-  const heading = document.createElement('h3');
+  const heading = document.createElement('summary');
   heading.textContent = title;
   section.appendChild(heading);
 
@@ -432,6 +475,8 @@ function createResumeField(label, value, onChange, multiline = false) {
   input.value = value || '';
   input.addEventListener('input', async () => {
     onChange(input.value);
+    currentResumeDraftVersion += 1;
+    clearResumePreview();
     currentWorkflowDrafts.resume.draft = currentResumeDraft;
     await persistWorkflowDrafts();
   });

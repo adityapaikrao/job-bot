@@ -6,6 +6,7 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const popupHtml = fs.readFileSync(path.join(root, 'popup/popup.html'), 'utf8');
 const popupJs = fs.readFileSync(path.join(root, 'popup/popup.js'), 'utf8');
+const popupCss = fs.readFileSync(path.join(root, 'popup/popup.css'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 
 test('places two workflow tabs after the extracted job section', () => {
@@ -23,7 +24,25 @@ test('keeps cover letter and tailored resume in separate panels', () => {
   assert.match(popupHtml, /id="resumePanel"[^>]*class="workflow-panel hidden"/);
   assert.match(popupHtml, /id="tailorResumeBtn"/);
   assert.match(popupHtml, /id="resumeDraftForm"/);
-  assert.match(popupHtml, /id="compileResumeBtn"/);
+});
+
+test('places the resume preview action above the form and the viewer below it', () => {
+  const previewButton = popupHtml.indexOf('id="previewResumeBtn"');
+  const draftForm = popupHtml.indexOf('id="resumeDraftForm"');
+  const previewSection = popupHtml.indexOf('id="resumePreviewSection"');
+
+  assert.ok(previewButton >= 0, 'expected Preview Resume PDF action');
+  assert.ok(previewButton < draftForm, 'expected preview action above editable form');
+  assert.ok(draftForm < previewSection, 'expected compiled preview below accordion editor');
+  assert.match(popupHtml, /id="downloadResumeBtn"/);
+  assert.match(popupHtml, /id="resumePdfPreview"/);
+});
+
+test('renders default-collapsed resume section accordions and a fixed-height PDF viewer', () => {
+  assert.match(popupJs, /document\.createElement\('details'\)/);
+  assert.match(popupJs, /document\.createElement\('summary'\)/);
+  assert.doesNotMatch(popupJs, /\.open\s*=/);
+  assert.match(popupCss, /\.resume-pdf-preview\s*\{[\s\S]*?height:\s*\d+px;/);
 });
 
 test('loads resume workflow scripts before popup logic', () => {
@@ -39,12 +58,50 @@ test('loads resume workflow scripts before popup logic', () => {
   assert.ok(compiler >= 0 && compiler < popup);
 });
 
-test('wires resume tailoring, editable form persistence, and compilation', () => {
+test('wires resume tailoring, editable form persistence, and preview compilation', () => {
   assert.match(popupJs, /tailorResumeBtn'\)\.addEventListener\('click', handleTailorResume\)/);
-  assert.match(popupJs, /compileResumeBtn'\)\.addEventListener\('click', handleCompileResume\)/);
+  assert.match(popupJs, /previewResumeBtn'\)\.addEventListener\('click', handlePreviewResume\)/);
+  assert.match(popupJs, /downloadResumeBtn'\)\.addEventListener\('click', handleDownloadResume\)/);
   assert.match(popupJs, /renderResumeDraftForm/);
   assert.match(popupJs, /persistWorkflowDrafts/);
   assert.match(popupJs, /compileLatexToPdf/);
+});
+
+test('previews one compiled resume blob and downloads that existing preview only', () => {
+  const previewHandler = popupJs.slice(
+    popupJs.indexOf('async function handlePreviewResume()'),
+    popupJs.indexOf('function handleDownloadResume()')
+  );
+  const downloadHandler = popupJs.slice(
+    popupJs.indexOf('function handleDownloadResume()'),
+    popupJs.indexOf('function renderResumeDraftForm')
+  );
+
+  assert.match(popupJs, /let currentResumePdfBlob = null;/);
+  assert.match(popupJs, /let currentResumePdfUrl = null;/);
+  assert.match(previewHandler, /compileLatexToPdf\(latexSource\)/);
+  assert.match(previewHandler, /showResumePreview\(pdfBlob\)/);
+  assert.doesNotMatch(previewHandler, /downloadBlob\(/);
+  assert.match(downloadHandler, /downloadBlob\(currentResumePdfBlob, buildResumeFilename\(\)\)/);
+  assert.doesNotMatch(downloadHandler, /compileLatexToPdf/);
+});
+
+test('invalidates the resume preview on edits and revokes its object URL', () => {
+  assert.match(popupJs, /currentResumePdfUrl = URL\.createObjectURL\(pdfBlob\)/);
+  assert.match(popupJs, /document\.getElementById\('resumePdfPreview'\)\.src = currentResumePdfUrl/);
+  assert.match(popupJs, /document\.getElementById\('resumePreviewSection'\)\.classList\.remove\('hidden'\)/);
+  assert.match(popupJs, /function clearResumePreview\(\)/);
+  assert.match(popupJs, /URL\.revokeObjectURL\(currentResumePdfUrl\)/);
+  assert.match(popupJs, /if \(section\) section\.classList\.add\('hidden'\)/);
+  assert.match(popupJs, /onChange\(input\.value\);\s*currentResumeDraftVersion \+= 1;\s*clearResumePreview\(\);/);
+  assert.match(popupJs, /window\.addEventListener\('unload', clearResumePreview\)/);
+});
+
+test('ignores a compiled preview if the resume changes while compilation is pending', () => {
+  assert.match(popupJs, /let currentResumeDraftVersion = 0;/);
+  assert.match(popupJs, /const previewDraftVersion = currentResumeDraftVersion;/);
+  assert.match(popupJs, /if \(currentResumeDraftVersion !== previewDraftVersion\) return;/);
+  assert.match(popupJs, /currentResumeDraftVersion \+= 1;/);
 });
 
 test('preserves same-job drafts and ignores stale AI results', () => {

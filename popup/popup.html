@@ -117,12 +117,19 @@
       <div id="resumeError" class="resume-error hidden"></div>
 
       <div id="resumeDraftSection" class="hidden">
-        <div id="resumeDraftForm"></div>
         <div class="section">
-          <button id="compileResumeBtn" class="btn btn-primary btn-full">
+          <button id="previewResumeBtn" class="btn btn-primary btn-full">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Compile Resume PDF
+            Preview Resume PDF
           </button>
+        </div>
+        <div id="resumeDraftForm"></div>
+        <div id="resumePreviewSection" class="section resume-preview-section hidden">
+          <div class="section-header">
+            <h2>Compiled Resume Preview</h2>
+            <button id="downloadResumeBtn" class="btn btn-sm btn-primary">Download PDF</button>
+          </div>
+          <iframe id="resumePdfPreview" class="resume-pdf-preview" title="Compiled resume PDF preview"></iframe>
         </div>
       </div>
     </div>
