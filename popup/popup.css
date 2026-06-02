@@ -232,6 +232,158 @@ body {
   max-height: 150px;
 }
 
+.jd-description-details {
+  margin-top: 2px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.jd-description-details summary {
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  list-style-position: inside;
+  user-select: none;
+}
+
+.jd-description-details summary:hover {
+  color: var(--text-primary);
+}
+
+.jd-description-field {
+  margin-top: 8px;
+}
+
+/* ── Workflow Tabs ─────────────────────────────────── */
+.workflow-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--border);
+}
+
+.workflow-tab {
+  padding: 9px 6px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workflow-tab:hover {
+  color: var(--text-primary);
+}
+
+.workflow-tab.active {
+  border-bottom-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.workflow-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Resume Draft ──────────────────────────────────── */
+.resume-group {
+  margin-bottom: 12px;
+}
+
+.resume-group summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  list-style-position: inside;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.resume-group summary:hover {
+  color: var(--text-primary);
+}
+
+.resume-group[open] summary {
+  margin-bottom: 10px;
+}
+
+.resume-entry {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.resume-entry:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.resume-field {
+  margin-bottom: 9px;
+}
+
+.resume-field:last-child {
+  margin-bottom: 0;
+}
+
+.resume-field label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.resume-field input,
+.resume-field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.resume-field input:focus,
+.resume-field textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.resume-error {
+  padding: 10px 12px;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-radius: var(--radius-sm);
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--error);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.resume-preview-section {
+  margin-top: 12px;
+}
+
+.resume-pdf-preview {
+  width: 100%;
+  height: 480px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: white;
+}
+
 /* ── Config Row ────────────────────────────────────── */
 .config-row {
   display: grid;

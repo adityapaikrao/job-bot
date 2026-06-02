@@ -8,6 +8,9 @@
     "storage",
     "scripting"
   ],
+  "host_permissions": [
+    "https://texlive.net/*"
+  ],
   "action": {
     "default_popup": "popup/popup.html",
     "default_icon": {
