@@ -47,10 +47,13 @@
           <label>Company</label>
           <input type="text" id="jdCompany" placeholder="e.g. Apple">
         </div>
-        <div class="jd-field">
-          <label>Description</label>
-          <textarea id="jdDesc" rows="4" placeholder="Full job description..."></textarea>
-        </div>
+        <details class="jd-description-details">
+          <summary>Edit full job description</summary>
+          <div class="jd-field jd-description-field">
+            <label for="jdDesc">Description</label>
+            <textarea id="jdDesc" rows="4" placeholder="Full job description..."></textarea>
+          </div>
+        </details>
       </div>
     </div>
 

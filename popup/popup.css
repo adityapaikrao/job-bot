@@ -232,6 +232,29 @@ body {
   max-height: 150px;
 }
 
+.jd-description-details {
+  margin-top: 2px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.jd-description-details summary {
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  list-style-position: inside;
+  user-select: none;
+}
+
+.jd-description-details summary:hover {
+  color: var(--text-primary);
+}
+
+.jd-description-field {
+  margin-top: 8px;
+}
+
 /* ── Config Row ────────────────────────────────────── */
 .config-row {
   display: grid;
